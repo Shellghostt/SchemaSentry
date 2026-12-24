@@ -2,8 +2,9 @@
 
 from __future__ import annotations
 
+import re
 from contextlib import suppress
-from urllib.parse import quote, unquote
+from urllib.parse import quote, quote_plus, unquote
 
 from psycopg.conninfo import conninfo_to_dict
 
@@ -23,6 +24,10 @@ def secret_values(dsn: str, token: str) -> tuple[str, ...]:
     values.discard("")
     values |= {unquote(value) for value in values}
     values |= {quote(value, safe="") for value in values}
+    values |= {quote_plus(value, safe="") for value in values}
+    values |= {
+        re.sub(r"%[0-9A-Fa-f]{2}", lambda match: match[0].lower(), value) for value in values
+    }
     return tuple(sorted(values, key=len, reverse=True))
 
 

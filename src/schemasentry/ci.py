@@ -98,6 +98,11 @@ class Context:
         event = env.get("GITHUB_EVENT_NAME")
         if event not in ("pull_request", "push", "workflow_dispatch"):
             raise UsageError
+        if (
+            env.get("GITHUB_SERVER_URL", "https://github.com") != "https://github.com"
+            or env.get("GITHUB_API_URL", "https://api.github.com") != "https://api.github.com"
+        ):
+            raise UsageError
         repository = env.get("GITHUB_REPOSITORY", "")
         if not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", repository):
             raise UsageError

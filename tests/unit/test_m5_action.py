@@ -109,6 +109,7 @@ def test_forks_are_offline_without_comments(tmp_path: Path) -> None:
         {"INPUT_BASELINE": "../evil"},
         {"GITHUB_EVENT_NAME": "pull_request_target"},
         {"INPUT_COMMENT": "invalid"},
+        {"GITHUB_API_URL": "https://untrusted.invalid"},
         {"INPUT_AFTER": "", "INPUT_DATABASE_URL": ""},
     ],
 )
