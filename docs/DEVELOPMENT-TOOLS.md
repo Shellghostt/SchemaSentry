@@ -69,3 +69,20 @@ State the branch and commit, read the phase/ADRs, refresh the graph after source
 the exact failing command, output and minimal synthetic fixture. Keep implementation on a feature
 branch. A skipped integration test must be reported as skipped, with its missing dependency; it is not
 a passing check. Preserve local Docker volumes and use disposable databases for migration tests.
+
+## M5 refresh — 2026-12-25
+
+CodeGraph exploration preceded CLI/parser edits. The existing index was synced after M5 source
+changes: **78 files, 1,185 nodes, 3,403 edges**, reported up to date; no index initialization or
+upgrade occurred. This is navigation coverage, not a correctness or complete-dependency proof.
+
+[M5 validation](testing/m5-action.md) records the actual composite bootstrap/500-table profile:
+11.136 s including dependency setup, 126,402,560-byte peak RSS, 370,951 retained traced bytes and
+one local-oracle comment after four repeated invocations. Python 3.12.16/Linux runs as non-root
+with a 3 CPU/1,500 MiB container limit. Windows live canonical checks pass 430 tests with eight
+existing intentional offline-only skips. HTTP tests use a real owned server; a separate GitHub
+read-only baseline retrieval passes without external comment writes. Hosted M5 CI is pending.
+
+The Docker profile recreates an exact owned temporary database and cleans it on exit. The
+standalone M5 PostgreSQL container uses ephemeral tmpfs and is removed after checks. No existing
+services or volumes are pruned. These finite workloads do not prove universal leak freedom.

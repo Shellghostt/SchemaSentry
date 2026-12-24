@@ -1,7 +1,7 @@
 # SchemaSentry Architecture
 
-**M4 is implemented and verified locally/in GitHub CI on `feat/m4-implementation`; PR #4 is open.**
-M1–M3 remain merged. Read-only introspection feeds deterministic snapshots, structural comparison and
+**M1–M4 are merged; M5 is implemented and locally verified; final hosted CI remains pending.**
+M4 merged at `e96294e` through PR #4. Read-only introspection feeds deterministic snapshots, structural comparison and
 ten-rule public assessment. Optional SQL/hints supply bounded evidence. [PLAN.md](PLAN.md) is authoritative;
 [ADR 0003](adr/0003-m2-structural-comparison.md) preserves structural contracts and
 [ADR 0004](adr/0004-m3-classification-evidence.md) defines classification evidence;
@@ -85,3 +85,20 @@ controls become visible in Markdown. `report_io.py` checks writes/flushes and us
 without overwriting selected inputs. `registry.py` supplies ten metadata definitions; `make check-docs`
 detects drift in their pages and public schemas. [M4 validation](testing/m4-validation.md) records the
 native and installed-runtime evidence, 500-table profile and passing branch/PR GitHub CI.
+
+## M5 Action boundary
+
+`migration_directory.py` bounds ordered SQL inputs and preserves the existing parser contract.
+`ci.py` resolves explicit inputs and verified event authority, captures or loads observed states,
+reuses pure assessment and stores private raw reports. `github.py` owns fixed-host, bounded,
+no-redirect HTTPS requests and pinned default-branch retrieval. `ci_summary.py` builds an allowlisted
+public projection with configured-secret redaction and escaped identifiers. Rules perform no I/O.
+
+The composite executes trusted source with an isolated interpreter and hashed dependencies.
+Caller checkouts are data. Forks cannot request live capture or comment writes; privileged triggers
+and alternate hosts are refused. One bot-owned marker is created or updated under caller-provided
+per-PR concurrency. Write/output failures fail the check while retaining the assessment exit.
+
+[ADR 0006](adr/0006-m5-action-boundary.md), [usage](../action/README.md) and
+[validation](testing/m5-action.md) record exact scope. Local HTTP oracle tests cover the API
+boundary; they do not prove GitHub-hosted comment writes. Raw reports can contain schema secrets.

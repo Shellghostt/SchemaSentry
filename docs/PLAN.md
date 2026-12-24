@@ -12,7 +12,7 @@ depends_on:
   - PostgreSQL 13+ (first supported dialect)
   - Python 3.12+
 created: 2026-11-13
-updated: 2026-11-21
+updated: 2026-12-25
 ---
 
 # SchemaSentry — Implementation Plan
@@ -30,18 +30,21 @@ merged at `3c76af15670643640cb0efef4d1ab9a49956ca73`, with successful
 evidence API. The [M3 requirements](phases/M3.md) and [validation record](testing/m3-validation.md)
 record 59 reviewed cases, live PG13/15/16 evidence and canonical local gates.
 The [development-tool audit](DEVELOPMENT-TOOLS.md) records profiling limits. No new release is claimed.
-M4 is **implemented and verified on `feat/m4-implementation`, including GitHub CI**. Accepted
+M4 is **complete and merged** through PR #4 at `e96294e`, including passing GitHub CI. Accepted
 [ADR 0005](adr/0005-m4-risk-and-report-contract.md), [M4 requirements](phases/M4.md) and
 [validation](testing/m4-validation.md) define the ten-rule public assessment, catalog extension and
-report policy. [PR #4](https://github.com/Shellghostt/SchemaSentry/pull/4) is open; branch/PR CI passed
-all six jobs for `de44a2b`. M4 is not merged or released.
+report policy. [PR #4](https://github.com/Shellghostt/SchemaSentry/pull/4) is merged; branch/PR CI passed
+all six jobs for `de44a2b`. M5 SS-026–SS-028 are implemented and locally verified on
+`feat/m5-implementation`; published M5 CI remains pending. Accepted [ADR 0006](adr/0006-m5-action-boundary.md),
+[requirements](phases/M5.md), [Action usage](../action/README.md) and [validation](testing/m5-action.md)
+define the new boundary. No release is claimed.
 
 ```yaml
 project: SchemaSentry
 status: mvp
 version: 0.1.0
 builds: true
-functional: true               # M4 assessment is locally/CI verified; PR #4 is open
+functional: true               # M1-M4 merged; M5 locally verified, final CI pending
 
 implemented:
   - typer cli with version, snapshot and structural diff
@@ -68,11 +71,13 @@ implemented:
   - bounded versioned JSON and escaped Markdown with checked atomic output
   - 68 reviewed corpus cases and complete/hostile Markdown goldens
   - registry-derived rule pages and schema drift checks; real package build target
+  - bounded ordered migration-directory secondary evidence, shared by CLI and Action
+  - composite Action with isolated hashed runtime, pinned default-branch baseline and private raw reports
+  - configurable fail-on, bounded public summaries and bot-owned in-place PR comment updates
 
 not_implemented:
-  - migration-to-snapshot prediction and broader parser integration
+  - migration-to-snapshot prediction
   - ownership hints and hint format v2
-  - github action
   - mysql support
 
 source_of_truth:
@@ -179,7 +184,7 @@ unauditable), Go (weaker SQL parsing ecosystem at the time of writing).
 ## 6. Architecture
 
 The implemented M4 flow compares supplied snapshots or an observed live after state. Migration-directory
-handling remains M5; future prediction requires a separately accepted contract. Component responsibilities
+handling is implemented in M5 as ordered secondary evidence; prediction still requires a separate contract. Component responsibilities
 and the immutable legacy evidence view are in [ARCHITECTURE.md](ARCHITECTURE.md).
 
 ```mermaid
@@ -298,7 +303,7 @@ separate internal finding format; the public report follows accepted [ADR 0005](
 ```
 schemasentry snapshot  --database URL --output snap.json [--analysis-evidence]
 schemasentry compare   --baseline snap.json (--after after.json | --database URL) [--migration migration.sql]
-                       [--hints hints.json] [--default-schema public]
+                       [--migrations-dir DIR] [--hints hints.json] [--default-schema public]
                        [--format markdown|json] [--threshold low|medium|high|critical] [--output FILE]
 schemasentry diff      --before a.json --after b.json
 schemasentry explain   <rule-id>
@@ -324,7 +329,9 @@ with changes. M4 adds compare/rules/explain; incomplete analysis precedes critic
 Snapshots remain capped at 64 MiB, migration SQL at 256 KiB/128 statements/20,000 tokens/64 levels and
 hints at 64 KiB/128 mappings. M4 additionally caps combined objects at 200,000, findings at 10,000,
 notices at 2,048, dynamic strings at 256 KiB and either report at 16 MiB. Output is checked and atomic.
-See [M4 validation](testing/m4-validation.md). Directory input remains M5.
+See [M4 validation](testing/m4-validation.md). M5 adds `--migrations-dir`, exclusive with `--migration`,
+with at most 32 direct SQL files/1,024 directory entries and the same aggregate SQL limits.
+Source locations use a joined stream in lexicographic filename order. See [Action usage](../action/README.md).
 
 ---
 
@@ -492,7 +499,7 @@ for `b73f9db`: Python 3.12/3.13, PG13/15/16 integration and dependency audit.
 
 **Deliverable:** rules SS008–SS010, risk levels, Markdown and JSON reports, exit codes, `compare` and `explain`.
 
-Status: **Complete and verified locally/in GitHub CI; PR #4 is open.** Accepted
+Status: **Complete and merged through PR #4, with local/GitHub CI verification.** Accepted
 [ADR 0005](adr/0005-m4-risk-and-report-contract.md) was committed before code; the nine reviewed M4
 oracles were committed before dependent rule implementation. SS-020A and SS-021–SS-025 are implemented.
 Read [M4 requirements](phases/M4.md) and [validation](testing/m4-validation.md).
@@ -511,19 +518,24 @@ Read [M4 requirements](phases/M4.md) and [validation](testing/m4-validation.md).
 
 Branch [44797738740](https://github.com/Shellghostt/SchemaSentry/actions/runs/44797738740) and PR
 [44797752285](https://github.com/Shellghostt/SchemaSentry/actions/runs/44797752285) each passed all six
-jobs, including documentation/schema checks and package builds. Merge remains a separate decision.
+jobs, including documentation/schema checks and package builds. M4 is merged; no new release is claimed.
 
 ### M5 — GitHub Action
 
 **Deliverable:** Action that snapshots, compares against a committed baseline, and fails the check.
 
+Status: **Implemented and locally verified**, SS-026–SS-028. Accepted
+[ADR 0006](adr/0006-m5-action-boundary.md), [M5 gates](phases/M5.md),
+[usage](../action/README.md) and [validation](testing/m5-action.md) define trust, bounds and measured scope.
+Publication and hosted CI remain pending; no real external PR comment was posted by local tests.
+
 **Acceptance criteria**
 
-- [ ] Action runs in under 60 s on a 500-table schema
-- [ ] Report is posted as a PR comment, updated in place, not duplicated
-- [ ] Threshold configurable via `fail-on`
-- [ ] Secrets never appear in logs or comments
-- [ ] Baseline convention documented: `db/schema/snapshot.json` on the default branch
+- [x] Action runs in under 60 s on a 500-table schema (local bootstrap/workload; hosted timing pending)
+- [x] Report is posted as a PR comment, updated in place, not duplicated (local HTTP oracle; hosted write proof pending)
+- [x] Threshold configurable via `fail-on`
+- [x] Configured credentials and raw SQL/error bodies excluded from logs/comments; raw-report privacy documented
+- [x] Baseline convention documented: `db/schema/snapshot.json` on the default branch
 
 ### M6 — MySQL and performance analysis
 
@@ -599,7 +611,7 @@ jobs, including documentation/schema checks and package builds. Merge remains a 
 | Credentials leak into reports | Configured DSNs are absent; report provenance contains versions, capture timestamps and canonical input digests |
 | Malicious SQL in a migration file | Files are parsed, never executed |
 | Supply chain | `pip-audit` in CI, pinned lockfile |
-| Report injection | Dynamic Markdown/HTML/links/fences and format/bidi controls are escaped; M5 publication remains future work |
+| Report injection | Dynamic Markdown/HTML/links/fences and controls are escaped; M5 adds an allowlisted public projection |
 
 ---
 
@@ -615,7 +627,7 @@ jobs, including documentation/schema checks and package builds. Merge remains a 
 **Open questions:**
 
 1. Should baseline snapshots be stored in the repo or as CI artifacts? *Current: repo, reviewable.*
-2. Are medium thresholds supported? *Yes: M4 uses `--threshold medium`; M5's Action `fail-on` remains planned.*
+2. Are medium thresholds supported? *Yes: M4 uses `--threshold medium`; M5's Action implements `fail-on` with the same assessment policy.*
 3. Is a hints file the right mechanism for renames, or should we infer from column comments? *Current: hints
    file, explicit and reviewable.*
 
@@ -628,7 +640,9 @@ captures a deterministic JSON snapshot of a PostgreSQL 13 to 17 database through
 transaction. M2 compares snapshot structure with deterministic JSON and 30 fixture pairs. M3 adds
 internal SS001–SS007 classification, bounded SQL/rename-hint evidence and 59 reviewed corpus cases.
 M4 adds SS008–SS010, capped risk scoring, versioned reports and compare/rules/explain. Local gates and
-installed-runtime checks and GitHub Python/PG CI pass. It performs no migration execution or prediction.
+installed-runtime checks and GitHub Python/PG CI pass. M5 directory evidence, Action baseline/assessment,
+private reports and guarded public comment updates pass local checks; final M5 hosted CI remains pending.
+It performs no migration execution or prediction.
 
 **Rules:**
 
@@ -659,8 +673,8 @@ installed-runtime checks and GitHub Python/PG CI pass. It performs no migration 
 1. Read sections 0, 3 and 9.
 2. Run `make bootstrap`, `make test`, `make lint`, `make type`, `make build`, `make check-docs` and
    `make audit`; use a disposable server for live evidence.
-3. M1–M3 are merged with successful main CI. M4 is locally/CI verified on its feature branch. Read
-   [M4 requirements](phases/M4.md), accepted ADR 0005 and [validation](testing/m4-validation.md), then
-   preserve the implemented [M3 contract](phases/M3.md). Recheck the latest PR head before the merge decision.
+3. M1–M4 are merged. M5 is locally verified; publication/hosted CI remain pending. Read
+   [M5 requirements](phases/M5.md), accepted ADR 0006 and [validation](testing/m5-action.md); preserve
+   the implemented M3/M4 evidence, schema and policy contracts. No release or merge is authorized.
 4. Before changing a rule, add the corpus case that proves the change.
 5. If a finding is wrong, the fix is a new case plus a rule change — never a special case in the renderer.

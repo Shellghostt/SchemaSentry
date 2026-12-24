@@ -9,6 +9,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Added
 
+- M5 composite Action with an isolated hashed Python runtime, default-branch pinned baseline,
+  configurable fail-on, private raw reports and bounded bot-owned PR comment create/update.
+- Bounded `compare --migrations-dir` ordered secondary SQL evidence, preserving transaction wrappers
+  and existing aggregate limits. No SQL execution or after-state prediction is introduced.
+- Real local HTTP boundary, fork/host/permission/privacy tests, caller import isolation and actual
+  bootstrap/500-table budget checks. [M5 validation](docs/testing/m5-action.md) records local passes;
+  published M5 CI is configured and pending.
+
 - M4 SS008–SS010 rules for eligible CHECK/FK validation, ordinary/concurrent index builds and known enum
   membership changes. Accepted [ADR 0005](docs/adr/0005-m4-risk-and-report-contract.md) governs their evidence.
 - Public `compare`, offline `rules`/`explain`, deterministic capped risk scoring and versioned JSON/escaped
