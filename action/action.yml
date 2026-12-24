@@ -1,0 +1,89 @@
+name: SchemaSentry
+description: Assess observed PostgreSQL schema changes against a pinned default-branch baseline
+inputs:
+  database-url:
+    description: Read-only after-state database URL; use a GitHub secret; exclusive with after
+    default: ''
+  after:
+    description: Offline after snapshot relative to the workspace; exclusive with database-url
+    default: ''
+  baseline:
+    description: Snapshot path fetched from the repository default branch
+    default: db/schema/snapshot.json
+  migration:
+    description: Optional single SQL evidence file, never executed
+    default: ''
+  migrations-dir:
+    description: Optional ordered SQL evidence directory; exclusive with migration
+    default: ''
+  hints:
+    description: Optional rename-hints v1 file
+    default: ''
+  default-schema:
+    description: Binding for unqualified SQL identifiers
+    default: public
+  fail-on:
+    description: low, medium, high or critical; critical always blocks
+    default: high
+  comment:
+    description: auto, true or false; auto comments only on same-repository PRs
+    default: auto
+  token:
+    description: GITHUB_TOKEN with contents read and pull-requests write for comments
+    default: ${{ github.token }}
+outputs:
+  exit-code:
+    description: Action step exit, including publication failure
+    value: ${{ steps.assessment.outputs.exit-code }}
+  assessment-exit-code:
+    description: Assessment exit independent of comment/output publication failure
+    value: ${{ steps.assessment.outputs.assessment-exit-code }}
+  analysis-status:
+    description: complete, incomplete or error
+    value: ${{ steps.assessment.outputs.analysis-status }}
+  overall-risk:
+    description: Highest risk, none or unknown
+    value: ${{ steps.assessment.outputs.overall-risk }}
+  baseline-sha:
+    description: Pinned default-branch commit
+    value: ${{ steps.assessment.outputs.baseline-sha }}
+  report-json:
+    description: Private raw JSON path; review for schema secrets before sharing
+    value: ${{ steps.assessment.outputs.report-json }}
+  report-markdown:
+    description: Private raw Markdown path; not the public comment projection
+    value: ${{ steps.assessment.outputs.report-markdown }}
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+      with:
+        python-version: '3.12'
+    - name: Install isolated hashed runtime
+      id: runtime
+      shell: bash
+      env:
+        SS_ACTION_PATH: ${{ github.action_path }}
+      run: |
+        set -euo pipefail
+        runtime="$(mktemp -d "$RUNNER_TEMP/schemasentry-runtime-XXXXXXXX")"
+        python -I -m venv "$runtime"
+        "$runtime/bin/python" -I -m pip --isolated install --quiet --disable-pip-version-check --no-input --require-hashes -r "$SS_ACTION_PATH/../requirements.lock"
+        printf 'python=%s/bin/python\n' "$runtime" >> "$GITHUB_OUTPUT"
+    - name: Assess and publish bounded summary
+      id: assessment
+      shell: bash
+      env:
+        SS_ACTION_PATH: ${{ github.action_path }}
+        SS_PYTHON: ${{ steps.runtime.outputs.python }}
+        INPUT_DATABASE_URL: ${{ inputs.database-url }}
+        INPUT_AFTER: ${{ inputs.after }}
+        INPUT_BASELINE: ${{ inputs.baseline }}
+        INPUT_MIGRATION: ${{ inputs.migration }}
+        INPUT_MIGRATIONS_DIR: ${{ inputs.migrations-dir }}
+        INPUT_HINTS: ${{ inputs.hints }}
+        INPUT_DEFAULT_SCHEMA: ${{ inputs.default-schema }}
+        INPUT_FAIL_ON: ${{ inputs.fail-on }}
+        INPUT_COMMENT: ${{ inputs.comment }}
+        INPUT_TOKEN: ${{ inputs.token }}
+      run: '"$SS_PYTHON" -I "$SS_ACTION_PATH/run.py"'

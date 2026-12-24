@@ -2,14 +2,17 @@
 
 > Detect dangerous database schema changes before they reach production.
 
-![status](https://img.shields.io/badge/status-M4_verified-green)
+![status](https://img.shields.io/badge/status-M5_verified-green)
 [![license](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
 ![Python](https://img.shields.io/badge/python-3.12+-3776AB?logo=python&logoColor=white)
 
-**M4 is implemented and verified on `feat/m4-implementation`, including GitHub CI.**
-Review [PR #4](https://github.com/Shellghostt/SchemaSentry/pull/4); it is open and not merged.
+**M1–M4 are merged; M5 is implemented and verified locally/in CI on `feat/m5-implementation`.**
+[PR #4](https://github.com/Shellghostt/SchemaSentry/pull/4) merged at `e96294e`. The M5 composite
+Action, pinned default-branch baseline, guarded comment update and migration-directory input
+pass local checks. [Published M5 CI](https://github.com/Shellghostt/SchemaSentry/actions/runs/51667709608) passes all seven jobs. Read [usage](action/README.md) and
+[validation](docs/testing/m5-action.md).
 SchemaSentry assesses supplied/observed PostgreSQL schema states with ten rules, explicit evidence,
-deterministic risk scoring and Markdown/JSON reports. M1–M3 are merged with passing CI.
+deterministic risk scoring and Markdown/JSON reports. M1–M4 have passing published CI.
 See the [M4 validation record](docs/testing/m4-validation.md) for the measured gates and limitations.
 
 ## Why this exists
@@ -36,7 +39,7 @@ or predicts a future schema.
 | Classify CHECK/FK validation, index builds and enum membership | M4 | **Implemented** |
 | Score risk with known size/FK modifiers and explicit unknowns | M4 | **Locally verified** |
 | Markdown/JSON reports and `compare`, `rules`, `explain` | M4 | **Locally verified** |
-| GitHub Actions integration | M5 | Not started |
+| GitHub Actions integration | M5 | **Verified**, published seven-job CI passes |
 | MySQL support | M6 | Not started |
 | Migration performance analysis | M6 | Not started |
 
@@ -253,6 +256,22 @@ Existing snapshot/SQL/hint byte limits remain. M4 additionally bounds combined o
 findings at 10,000, notices at 2,048, dynamic strings at 256 KiB and complete reports at 16 MiB.
 Rejected inputs or output failures do not publish a partial success report.
 
+## GitHub Action and ordered evidence
+
+M5 adds the composite Action at `Shellghostt/SchemaSentry/action@FULL_COMMIT_SHA`. Replace the
+placeholder with a reviewed published revision; there is no released v1 tag. The baseline defaults
+to `db/schema/snapshot.json` on the default branch and is pinned to its commit before retrieval.
+PR replacement baselines are ignored. Supply an externally observed after snapshot or a read-only
+live database; the Action never applies SQL. See [Action usage](action/README.md) for a workflow,
+fork/permission restrictions, comment concurrency, private raw reports and all inputs/outputs.
+
+The CLI also accepts `compare --migrations-dir DIR` instead of `--migration FILE`. Up to 32 direct
+SQL files are joined in lexicographic filename order under existing aggregate SQL limits.
+Transactions span the ordered files; unsupported evidence remains incomplete.
+
+[Local M5 validation](docs/testing/m5-action.md) records the unchanged 60 s/300 MB workload,
+HTTP create/update oracle and installed-runtime checks. [Hosted M5 CI](https://github.com/Shellghostt/SchemaSentry/actions/runs/51667709608) passes; local HTTP tests do not claim real GitHub comment writes.
+
 ## Repository layout
 
 | Path | Purpose |
@@ -281,7 +300,9 @@ Rejected inputs or output failures do not publish a partial success report.
 | `tests/corpus-m4`, `tests/golden` | Nine reviewed M4 cases and complete/hostile Markdown goldens |
 | `scripts/profile_m3.py` | Repeated synthetic parser/diff/classifier memory workload |
 | `scripts/profile_m4.py`, `scripts/check_runtime.py` | Owned 500-table/memory profile and installed-runtime oracle checks |
-| `action` | GitHub Action wrapper (M5) |
+| `action` | Composite Action with isolated hashed runtime and default-branch baseline |
+| `src/schemasentry/ci.py`, `github.py`, `ci_summary.py` | Action orchestration, bounded REST and public projection |
+| `src/schemasentry/migration_directory.py` | Bounded ordered SQL evidence; CLI/Action shared |
 
 ## Roadmap
 
@@ -294,15 +315,15 @@ and [validation](docs/testing/m4-validation.md) document implemented SS008–SS0
 All local gates and the Python/PG GitHub CI matrices passed for `de44a2b`:
 [branch CI](https://github.com/Shellghostt/SchemaSentry/actions/runs/44797738740) and
 [PR CI](https://github.com/Shellghostt/SchemaSentry/actions/runs/44797752285), six jobs each.
-M4 is not merged or released.
+M4 is merged through PR #4; no new release is claimed.
 
 | Milestone | Deliverable | Status |
 |---|---|---|
 | M1 | PostgreSQL introspection and normalised snapshot format | **Done** (v0.1.0) |
 | M2 | Snapshot storage and structural comparison | **Done (merged)** |
 | M3 | Internal classification rules SS001-SS007 | **Done (merged)** |
-| M4 | SS008–SS010, scoring, reports and public commands | Verified locally and in CI; PR #4 open |
-| M5 | GitHub Action and CI integration | Not started |
+| M4 | SS008–SS010, scoring, reports and public commands | **Done (merged)** |
+| M5 | GitHub Action and CI integration | **Verified**, published seven-job CI passes; not merged |
 | M6 | MySQL support and migration performance analysis | Not started |
 
 This roadmap mirrors [docs/PLAN.md](docs/PLAN.md) section 11. If the two disagree, the plan is correct and
