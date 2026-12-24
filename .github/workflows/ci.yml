@@ -102,3 +102,42 @@ jobs:
           python-version: "3.12"
       - run: pip install pip-audit
       - run: pip-audit --strict --disable-pip --require-hashes -r requirements.lock
+
+  action:
+    name: Action and 500-table budget
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: schemasentry
+          POSTGRES_PASSWORD: schemasentry
+          POSTGRES_DB: schemasentry
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U schemasentry"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Actual composite with pinned default-branch fixture
+        uses: ./action
+        with:
+          baseline: tests/corpus-m4/0064-index-concurrent-build/before.json
+          after: tests/corpus-m4/0064-index-concurrent-build/before.json
+          comment: 'false'
+      - name: Install profile driver
+        run: pip install --require-hashes -r requirements.lock
+      - name: Actual bootstrap and complete 500-table live workload
+        env:
+          PYTHONPATH: src
+        run: >-
+          python scripts/check_action_runtime.py
+          --database postgresql://schemasentry:schemasentry@localhost:5432/schemasentry
