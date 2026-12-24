@@ -30,6 +30,7 @@ from schemasentry.errors import EXIT_OK, EXIT_TOOL_FAILURE, EXIT_USAGE, ToolErro
 from schemasentry.hints import load_hints
 from schemasentry.introspect import capture_snapshot
 from schemasentry.m4_migration import load_assessment_migration
+from schemasentry.migration_directory import load_migration_directory
 from schemasentry.registry import public_rules
 from schemasentry.report import report_json, report_markdown
 from schemasentry.report_io import check_output, publish_report, write_checked
@@ -187,6 +188,12 @@ def assess_command(
             help="One bounded SQL evidence file; never executed or used to predict an after state.",
         ),
     ] = None,
+    migrations_dir: Annotated[
+        Path | None,
+        typer.Option(
+            "--migrations-dir", help="Bounded lexicographically ordered SQL evidence files."
+        ),
+    ] = None,
     hints: Annotated[
         Path | None, typer.Option("--hints", help="Bounded rename-hints v1 file.")
     ] = None,
@@ -221,6 +228,9 @@ def assess_command(
     if after is not None and (database is not None or captured_at is not None):
         typer.echo("error: --after conflicts with explicit live-capture arguments", err=True)
         raise typer.Exit(EXIT_USAGE)
+    if migration is not None and migrations_dir is not None:
+        typer.echo("error: --migration conflicts with --migrations-dir", err=True)
+        raise typer.Exit(EXIT_USAGE)
     live = (
         (database if database is not None else os.environ.get(DATABASE_URL_ENV))
         if after is None
@@ -238,6 +248,9 @@ def assess_command(
             raise typer.Exit(EXIT_USAGE) from None
     selected = [baseline, *(path for path in (after, migration, hints) if path is not None)]
     try:
+        directory = load_migration_directory(migrations_dir) if migrations_dir is not None else None
+        if directory is not None:
+            selected.extend(directory.paths)
         check_output(output, selected)
         before_document = load_snapshot(baseline)
         if after is not None:
@@ -250,6 +263,8 @@ def assess_command(
         assessment_migration = (
             load_assessment_migration(migration) if migration is not None else None
         )
+        if directory is not None:
+            assessment_migration = directory.migration
         rename_hints = load_hints(hints) if hints is not None else None
         result = assess(
             before_document,
