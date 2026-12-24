@@ -81,7 +81,7 @@ upgrade occurred. This is navigation coverage, not a correctness or complete-dep
 one local-oracle comment after four repeated invocations. Python 3.12.16/Linux runs as non-root
 with a 3 CPU/1,500 MiB container limit. Windows live canonical checks pass 430 tests with eight
 existing intentional offline-only skips. HTTP tests use a real owned server; a separate GitHub
-read-only baseline retrieval passes without external comment writes. Hosted M5 CI is pending.
+read-only baseline retrieval passes without external comment writes. [Hosted M5 CI](https://github.com/Shellghostt/SchemaSentry/actions/runs/51667709608) passes.
 
 The Docker profile recreates an exact owned temporary database and cleans it on exit. The
 standalone M5 PostgreSQL container uses ephemeral tmpfs and is removed after checks. No existing

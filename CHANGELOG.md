@@ -15,7 +15,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
   and existing aggregate limits. No SQL execution or after-state prediction is introduced.
 - Real local HTTP boundary, fork/host/permission/privacy tests, caller import isolation and actual
   bootstrap/500-table budget checks. [M5 validation](docs/testing/m5-action.md) records local passes;
-  published M5 CI is configured and pending.
+  [published M5 CI](https://github.com/Shellghostt/SchemaSentry/actions/runs/51667709608) passes all seven jobs.
 
 - M4 SS008–SS010 rules for eligible CHECK/FK validation, ordinary/concurrent index builds and known enum
   membership changes. Accepted [ADR 0005](docs/adr/0005-m4-risk-and-report-contract.md) governs their evidence.
@@ -62,7 +62,6 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Planned
 
-- M5: GitHub Action/comment publication and broader migration-directory integration.
 - M6: MySQL and calibrated migration performance analysis.
 
 ## [0.1.0] - 2026-11-13

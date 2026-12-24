@@ -12,7 +12,7 @@ Thanks for taking the time. This document is deliberately short and specific.
 4. [docs/phases/M5.md](docs/phases/M5.md) - Action trust boundary, directory evidence and acceptance;
    preserve [M3 evidence contracts](docs/phases/M3.md) and accepted ADRs 0004/0005. Read
    [M4 validation](docs/testing/m4-validation.md) and [M5 validation](docs/testing/m5-action.md)
-   for actual local/CI evidence and limits. M5 hosted CI is pending publication; use owned test
+   for actual local/CI evidence and limits. M5 hosted CI passes; use owned test
    databases and local HTTP oracles, never real credentials or external PR writes for local tests.
 5. [docs/DEVELOPMENT-TOOLS.md](docs/DEVELOPMENT-TOOLS.md) - CodeGraph freshness, static-analysis coverage
    and profiling appropriate to this repository's runtime.

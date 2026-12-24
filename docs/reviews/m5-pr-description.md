@@ -37,7 +37,7 @@ bytes after GC. [Validation](../testing/m5-action.md) records commands and timin
 Tests cover default-branch pinning, pagination, bot ownership, duplicate refusal, denied writes,
 redirects, bounds, caller import poisoning, fork/event/host restrictions, configured-secret
 redaction and output failures. A real GitHub.com read-only default-branch retrieval also passes; zero external PR comments were posted. Hosted GitHub Action and
-Python/PostgreSQL CI are configured but remain pending publication. Raw reports can contain
+Python/PostgreSQL CI pass in [run 51667709608](https://github.com/Shellghostt/SchemaSentry/actions/runs/51667709608). Raw reports can contain
 schema secrets; [usage](../../action/README.md) documents permissions, concurrency and limits.
 
 ## Checklist
@@ -46,8 +46,8 @@ schema secrets; [usage](../../action/README.md) documents permissions, concurren
 - [x] Native lint/type/test/build/docs and dependency audit pass
 - [x] Milestone, baseline convention, privacy and usage documentation updated
 - [x] ADR accepted before dependent code
-- [x] Local evidence distinguished from pending hosted CI
+- [x] Local measurements distinguished from hosted CI and external write proof
 - [x] No actual developer database, baseline or external comment modified
-- [ ] Published final seven-job CI passes before merge
+- [x] Published final seven-job CI passes before merge
 
-Local review draft only; no new remote branch, PR, merge or release was created for M5.
+Review draft for the published feature branch; no PR, merge or release has been created for M5.

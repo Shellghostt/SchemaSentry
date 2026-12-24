@@ -2,14 +2,14 @@
 
 > Detect dangerous database schema changes before they reach production.
 
-![status](https://img.shields.io/badge/status-M5_local_verified-green)
+![status](https://img.shields.io/badge/status-M5_verified-green)
 [![license](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
 ![Python](https://img.shields.io/badge/python-3.12+-3776AB?logo=python&logoColor=white)
 
-**M1–M4 are merged; M5 is implemented and locally verified on `feat/m5-implementation`.**
+**M1–M4 are merged; M5 is implemented and verified locally/in CI on `feat/m5-implementation`.**
 [PR #4](https://github.com/Shellghostt/SchemaSentry/pull/4) merged at `e96294e`. The M5 composite
 Action, pinned default-branch baseline, guarded comment update and migration-directory input
-pass local checks. Published M5 CI remains pending. Read [usage](action/README.md) and
+pass local checks. [Published M5 CI](https://github.com/Shellghostt/SchemaSentry/actions/runs/51667709608) passes all seven jobs. Read [usage](action/README.md) and
 [validation](docs/testing/m5-action.md).
 SchemaSentry assesses supplied/observed PostgreSQL schema states with ten rules, explicit evidence,
 deterministic risk scoring and Markdown/JSON reports. M1–M4 have passing published CI.
@@ -39,7 +39,7 @@ or predicts a future schema.
 | Classify CHECK/FK validation, index builds and enum membership | M4 | **Implemented** |
 | Score risk with known size/FK modifiers and explicit unknowns | M4 | **Locally verified** |
 | Markdown/JSON reports and `compare`, `rules`, `explain` | M4 | **Locally verified** |
-| GitHub Actions integration | M5 | **Locally verified**; final published CI pending |
+| GitHub Actions integration | M5 | **Verified**, published seven-job CI passes |
 | MySQL support | M6 | Not started |
 | Migration performance analysis | M6 | Not started |
 
@@ -270,8 +270,7 @@ SQL files are joined in lexicographic filename order under existing aggregate SQ
 Transactions span the ordered files; unsupported evidence remains incomplete.
 
 [Local M5 validation](docs/testing/m5-action.md) records the unchanged 60 s/300 MB workload,
-HTTP create/update oracle and installed-runtime checks. Hosted M5 CI is configured and pending
-publication; local HTTP tests do not claim real GitHub comment writes.
+HTTP create/update oracle and installed-runtime checks. [Hosted M5 CI](https://github.com/Shellghostt/SchemaSentry/actions/runs/51667709608) passes; local HTTP tests do not claim real GitHub comment writes.
 
 ## Repository layout
 
@@ -324,7 +323,7 @@ M4 is merged through PR #4; no new release is claimed.
 | M2 | Snapshot storage and structural comparison | **Done (merged)** |
 | M3 | Internal classification rules SS001-SS007 | **Done (merged)** |
 | M4 | SS008–SS010, scoring, reports and public commands | **Done (merged)** |
-| M5 | GitHub Action and CI integration | **Locally verified**, final published CI pending |
+| M5 | GitHub Action and CI integration | **Verified**, published seven-job CI passes; not merged |
 | M6 | MySQL support and migration performance analysis | Not started |
 
 This roadmap mirrors [docs/PLAN.md](docs/PLAN.md) section 11. If the two disagree, the plan is correct and

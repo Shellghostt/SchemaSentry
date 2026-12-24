@@ -35,7 +35,7 @@ M4 is **complete and merged** through PR #4 at `e96294e`, including passing GitH
 [validation](testing/m4-validation.md) define the ten-rule public assessment, catalog extension and
 report policy. [PR #4](https://github.com/Shellghostt/SchemaSentry/pull/4) is merged; branch/PR CI passed
 all six jobs for `de44a2b`. M5 SS-026–SS-028 are implemented and locally verified on
-`feat/m5-implementation`; published M5 CI remains pending. Accepted [ADR 0006](adr/0006-m5-action-boundary.md),
+`feat/m5-implementation`; [published M5 CI](https://github.com/Shellghostt/SchemaSentry/actions/runs/51667709608) passes all seven jobs. Accepted [ADR 0006](adr/0006-m5-action-boundary.md),
 [requirements](phases/M5.md), [Action usage](../action/README.md) and [validation](testing/m5-action.md)
 define the new boundary. No release is claimed.
 
@@ -44,7 +44,7 @@ project: SchemaSentry
 status: mvp
 version: 0.1.0
 builds: true
-functional: true               # M1-M4 merged; M5 locally verified, final CI pending
+functional: true               # M1-M4 merged; M5 local and seven-job CI verification pass
 
 implemented:
   - typer cli with version, snapshot and structural diff
@@ -527,11 +527,11 @@ jobs, including documentation/schema checks and package builds. M4 is merged; no
 Status: **Implemented and locally verified**, SS-026–SS-028. Accepted
 [ADR 0006](adr/0006-m5-action-boundary.md), [M5 gates](phases/M5.md),
 [usage](../action/README.md) and [validation](testing/m5-action.md) define trust, bounds and measured scope.
-Publication and hosted CI remain pending; no real external PR comment was posted by local tests.
+[Published seven-job CI](https://github.com/Shellghostt/SchemaSentry/actions/runs/51667709608) passes; no real external PR comment was posted by local tests.
 
 **Acceptance criteria**
 
-- [x] Action runs in under 60 s on a 500-table schema (local bootstrap/workload; hosted timing pending)
+- [x] Action runs in under 60 s on a 500-table schema (5.846 s bootstrap/workload on a hosted runner; local REST oracle)
 - [x] Report is posted as a PR comment, updated in place, not duplicated (local HTTP oracle; hosted write proof pending)
 - [x] Threshold configurable via `fail-on`
 - [x] Configured credentials and raw SQL/error bodies excluded from logs/comments; raw-report privacy documented
@@ -641,7 +641,7 @@ transaction. M2 compares snapshot structure with deterministic JSON and 30 fixtu
 internal SS001–SS007 classification, bounded SQL/rename-hint evidence and 59 reviewed corpus cases.
 M4 adds SS008–SS010, capped risk scoring, versioned reports and compare/rules/explain. Local gates and
 installed-runtime checks and GitHub Python/PG CI pass. M5 directory evidence, Action baseline/assessment,
-private reports and guarded public comment updates pass local checks; final M5 hosted CI remains pending.
+private reports and guarded public comment updates pass local checks; [final M5 hosted CI](https://github.com/Shellghostt/SchemaSentry/actions/runs/51667709608) passes.
 It performs no migration execution or prediction.
 
 **Rules:**
@@ -673,7 +673,7 @@ It performs no migration execution or prediction.
 1. Read sections 0, 3 and 9.
 2. Run `make bootstrap`, `make test`, `make lint`, `make type`, `make build`, `make check-docs` and
    `make audit`; use a disposable server for live evidence.
-3. M1–M4 are merged. M5 is locally verified; publication/hosted CI remain pending. Read
+3. M1–M4 are merged. M5 local checks and [published seven-job CI](https://github.com/Shellghostt/SchemaSentry/actions/runs/51667709608) pass. Read
    [M5 requirements](phases/M5.md), accepted ADR 0006 and [validation](testing/m5-action.md); preserve
    the implemented M3/M4 evidence, schema and policy contracts. No release or merge is authorized.
 4. Before changing a rule, add the corpus case that proves the change.

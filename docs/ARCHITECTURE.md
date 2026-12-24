@@ -1,6 +1,6 @@
 # SchemaSentry Architecture
 
-**M1–M4 are merged; M5 is implemented and locally verified; final hosted CI remains pending.**
+**M1–M4 are merged; M5 is implemented and verified locally/in CI; [final hosted CI](https://github.com/Shellghostt/SchemaSentry/actions/runs/51667709608) passes.**
 M4 merged at `e96294e` through PR #4. Read-only introspection feeds deterministic snapshots, structural comparison and
 ten-rule public assessment. Optional SQL/hints supply bounded evidence. [PLAN.md](PLAN.md) is authoritative;
 [ADR 0003](adr/0003-m2-structural-comparison.md) preserves structural contracts and
