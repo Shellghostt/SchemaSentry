@@ -7,13 +7,13 @@ from pathlib import Path
 from typing import Any
 
 import pytest
+from m5_fixture_api import SHA, TOKEN, Oracle, api, bot
 
 from schemasentry import ci
 from schemasentry.ci_summary import public_summary, secret_values
 from schemasentry.diff import load_snapshot
 from schemasentry.errors import ToolError
 from schemasentry.github import MARKER
-from scripts.m5_fixture_api import SHA, TOKEN, Oracle, api, bot
 
 ROOT = Path(__file__).resolve().parents[1]
 CASE = ROOT / "corpus-m4/0064-index-concurrent-build"
